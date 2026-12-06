@@ -1,3 +1,9 @@
+from parsing import (
+    check_width, check_height, check_entry, check_exit,
+    check_isperfect, check_outputfile,
+)
+
+
 def read_config(path: str) -> dict[str, str]:
     config: dict[str, str] = {}
 
@@ -31,6 +37,28 @@ def read_config(path: str) -> dict[str, str]:
 
     return config
 
-def parse_position(value: str) -> tuple[int, int]:
-    x, y = value.split(",")
-    return int(x), int(y)
+
+def load_config(path: str) -> dict[str, int | str | bool | tuple[int, int]]:
+    config = read_config(path)
+    width = check_width(config["WIDTH"])
+    height = check_height(config["HEIGHT"])
+    entry = check_entry(config["ENTRY"])
+    exit_position = check_exit(config["EXIT"])
+    perfect = check_isperfect(config["PERFECT"])
+    output_file = check_outputfile(config["OUTPUT_FILE"])
+
+    if not (0 <= entry[0] < width and 0 <= entry[1] < height):
+        raise ValueError("Entry is outside the maze.")
+    if not (0 <= exit_position[0] < width and 0 <= exit_position[1] < height):
+        raise ValueError("Exit is outside the maze.")
+    if entry == exit_position:
+        raise ValueError("ENTRY and EXIT must be different.")
+
+    return {
+        "WIDTH": width,
+        "HEIGHT": height,
+        "ENTRY": entry,
+        "EXIT": exit_position,
+        "PERFECT": perfect,
+        "OUTPUT_FILE": output_file,
+    }
