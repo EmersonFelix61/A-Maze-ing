@@ -1,6 +1,10 @@
 from parsing import (
-    check_width, check_height, check_entry, check_exit,
-    check_isperfect, check_outputfile,
+    check_entry,
+    check_exit,
+    check_height,
+    check_isperfect,
+    check_outputfile,
+    check_width,
 )
 
 
