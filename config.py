@@ -1,3 +1,4 @@
+from typing import TypedDict
 from parsing import (
     check_entry,
     check_exit,
@@ -42,7 +43,15 @@ def read_config(path: str) -> dict[str, str]:
     return config
 
 
-def load_config(path: str) -> dict[str, int | str | bool | tuple[int, int]]:
+class   MazeConfig(TypedDict):
+    WIDTH: int
+    HEIGHT: int
+    ENTRY: tuple[int, int]
+    EXIT: tuple[int, int]
+    PERFECT: bool
+    OUTPUT_FILE: str
+
+def load_config(path: str) -> MazeConfig:
     config = read_config(path)
     width = check_width(config["WIDTH"])
     height = check_height(config["HEIGHT"])

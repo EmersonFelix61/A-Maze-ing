@@ -15,7 +15,7 @@ class MazeGenerator:
         self, entry: tuple[int, int], seed: int | None = None
     ) -> list[list[int]]:
 
-        grid = self.grid
+        grid = create_grid(self.width, self.height)
         random_number = Random(seed)
 
         directions = (
@@ -51,5 +51,6 @@ class MazeGenerator:
 
             visited.add((next_x, next_y))
             stack.append((next_x, next_y))
-            
+        
+        self.grid = grid
         return grid

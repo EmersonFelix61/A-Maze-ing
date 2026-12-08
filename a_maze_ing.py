@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import sys
+from generator import MazeGenerator
 from config import load_config
 
 
@@ -10,7 +11,18 @@ def main() -> int:
         return 1
 
     try:
-        load_config(sys.argv[1])
+        config = load_config(sys.argv[1])
+
+        width = config["WIDTH"]
+        height = config["HEIGHT"]
+        entry = config["ENTRY"]
+        
+        maze = MazeGenerator(width, height)
+        grid = maze.generate_maze(entry)
+
+        for row in grid:
+            print(row)
+
     except (OSError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
