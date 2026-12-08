@@ -140,6 +140,14 @@ def check_isperfect(perfect: str) -> bool:
     raise ValueError(f"PERFECT must be True or False, got: {perfect}")
 
 
+def check_seed(seed: str) -> int:
+    """Validate the SEED value (must be an integer)."""
+    try:
+        return int(seed)
+    except ValueError as e:
+        raise ValueError(f"SEED must be integer, got: {seed}") from e
+
+
 if __name__ == "__main__":
     try:
         print(check_width("1"))

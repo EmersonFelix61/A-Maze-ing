@@ -6,6 +6,7 @@ from parsing import (
     check_isperfect,
     check_outputfile,
     check_width,
+    check_seed,
 )
 
 
@@ -34,7 +35,8 @@ def read_config(path: str) -> dict[str, str]:
 
             config[key] = value
 
-    required_keys = ("WIDTH", "HEIGHT", "ENTRY", "EXIT", "OUTPUT_FILE", "PERFECT")
+    required_keys = ("WIDTH", "HEIGHT", "ENTRY", "EXIT", "OUTPUT_FILE",
+                     "PERFECT")
 
     for key in required_keys:
         if key not in config:
@@ -43,13 +45,15 @@ def read_config(path: str) -> dict[str, str]:
     return config
 
 
-class   MazeConfig(TypedDict):
+class MazeConfig(TypedDict):
     WIDTH: int
     HEIGHT: int
     ENTRY: tuple[int, int]
     EXIT: tuple[int, int]
     PERFECT: bool
     OUTPUT_FILE: str
+    SEED: int | None
+
 
 def load_config(path: str) -> MazeConfig:
     config = read_config(path)
@@ -74,4 +78,5 @@ def load_config(path: str) -> MazeConfig:
         "EXIT": exit_position,
         "PERFECT": perfect,
         "OUTPUT_FILE": output_file,
+        "SEED": check_seed(config["SEED"]) if "SEED" in config else None,
     }
