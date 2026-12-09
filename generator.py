@@ -20,9 +20,9 @@ class MazeGenerator:
 
         directions = (
             (0, -1, 0b0001, 0b0100),  # N / S
-            (1, 0, 0b0010, 0b1000),  # L / W
+            (1, 0, 0b0010, 0b1000),  # E / W
             (0, 1, 0b0100, 0b0001),  # S / N
-            (-1, 0, 0b1000, 0b0010),  # W / L
+            (-1, 0, 0b1000, 0b0010),  # W / E
         )
 
         visited = {entry}
