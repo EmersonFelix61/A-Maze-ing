@@ -1,0 +1,27 @@
+# Estado do projeto
+
+## Integração local na emerson
+
+- Integrada a main do Arthur (05dd746) sobre a emerson (ccc066f).
+- Mantida main() como ponto de entrada; removida catch_path().
+- read_config() lê KEY=VALUE e verifica as chaves obrigatórias, incluindo
+  OUTPUT_FILE. load_config() usa as funções de parsing.py para converter e
+  validar os seis valores e verifica limites e diferença entre ENTRY e EXIT.
+- Argumentos ou configuração inválidos retornam 1 com mensagem em stderr;
+  sucesso retorna 0. Removida parse_position(), que ficou sem uso.
+- Removido o .pyc rastreado e ignorado __pycache__/.
+
+## Verificação
+
+13 casos executados via python3 a_maze_ing.py: config.txt válido, ausência e
+excesso de argumentos, arquivo inexistente, largura não numérica e zero,
+saída e entrada fora da grade, entrada igual à saída, chave obrigatória ausente,
+booleano inválido, diretório como arquivo de saída e PERFECT=False.
+Conferidos códigos de saída, stderr e stdout vazio. Verificados também os
+valores convertidos retornados por load_config(), incluindo PERFECT is False.
+Verificação de espaços com git diff --check e de ausência de conflitos.
+
+## Próximo passo
+
+Revisar o merge local antes de push ou PR para main. Ainda não existe chamada
+integrada ao gerador no ponto de entrada; o sucesso atual valida a configuração.
