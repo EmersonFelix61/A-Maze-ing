@@ -16,7 +16,7 @@ def main() -> int:
         width = config["WIDTH"]
         height = config["HEIGHT"]
         entry = config["ENTRY"]
-        
+
         maze = MazeGenerator(width, height)
         grid = maze.generate_maze(entry)
 

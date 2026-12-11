@@ -20,9 +20,9 @@ class MazeGenerator:
 
         directions = (
             (0, -1, 0b0001, 0b0100),  # N / S
-            (1, 0, 0b0010, 0b1000),  # L / W
+            (1, 0, 0b0010, 0b1000),  # E / W
             (0, 1, 0b0100, 0b0001),  # S / N
-            (-1, 0, 0b1000, 0b0010),  # W / L
+            (-1, 0, 0b1000, 0b0010),  # W / E
         )
 
         visited = {entry}
@@ -32,25 +32,25 @@ class MazeGenerator:
             x, y = stack[-1]
             neighbors = []
 
-            for dx, dy, wall, opposite_wall in directions:
+            for dx, dy, wall, oposit_wall in directions:
                 next_x = x + dx
                 next_y = y + dy
 
                 if 0 <= next_x < self.width and 0 <= next_y < self.height:
                     if (next_x, next_y) not in visited:
-                        neighbors.append((next_x, next_y, wall, opposite_wall))
+                        neighbors.append((next_x, next_y, wall, oposit_wall))
 
             if not neighbors:
                 stack.pop()
                 continue
 
-            next_x, next_y, wall, opposite_wall = random_number.choice(neighbors)
+            next_x, next_y, wall, oposit_wall = random_number.choice(neighbors)
 
             grid[y][x] &= ~wall
-            grid[next_y][next_x] &= ~opposite_wall
+            grid[next_y][next_x] &= ~oposit_wall
 
             visited.add((next_x, next_y))
             stack.append((next_x, next_y))
-        
+
         self.grid = grid
         return grid
