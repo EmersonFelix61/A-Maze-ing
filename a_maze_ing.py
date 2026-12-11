@@ -3,6 +3,8 @@
 import sys
 from generator import MazeGenerator
 from config import load_config
+from viewer import MazeView
+from solver import solve, write_output
 
 
 def main() -> int:
@@ -16,9 +18,16 @@ def main() -> int:
         width = config["WIDTH"]
         height = config["HEIGHT"]
         entry = config["ENTRY"]
+        exit_ = config["EXIT"]
+        seed = config["SEED"]
 
         maze = MazeGenerator(width, height)
-        grid = maze.generate_maze(entry)
+        grid = maze.generate_maze(entry, seed)
+
+        path = solve(grid, entry, exit_)
+        write_output(config["OUTPUT_FILE"], grid, entry, exit_, path)
+        view = MazeView(grid, 30, entry, exit_)
+        view.run()
 
         for row in grid:
             print(row)

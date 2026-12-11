@@ -68,7 +68,7 @@ class MazeView:
                 y0 = self.margin + y * self.size
                 self.draw_cell(cell, x0, y0)
 
-    def fill_cell(self, x, y, color) -> None:
+    def fill_cell(self, x: int, y: int, color: int) -> None:
         x0 = self.margin + x * self.size
         y0 = self.margin + y * self.size
         pad = self.size // 4
