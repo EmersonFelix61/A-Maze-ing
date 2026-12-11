@@ -1,5 +1,20 @@
 from mlx import Mlx
 
+DIRS = {"N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0)}
+
+
+def path_to_cells(
+    entry: tuple[int, int], path: str
+) -> list[tuple[int, int]]:
+    x, y = entry
+    cells = [entry]
+    for letter in path:
+        dx, dy = DIRS[letter]
+        x = x + dx
+        y = y + dy
+        cells.append((x, y))
+    return cells
+
 
 class MazeView:
     def __init__(
@@ -8,6 +23,7 @@ class MazeView:
         cell_size: int,
         entry: tuple[int, int],
         exit_: tuple[int, int],
+        path: list[tuple[int, int]],
     ) -> None:
         self.entry = entry
         self.exit = exit_
@@ -26,6 +42,8 @@ class MazeView:
         self.data, self.bpp, self.line, _ = self.m.mlx_get_data_addr(self.img)
         self.m.mlx_hook(self.win, 33, 0, self.close_window, None)
         self.m.mlx_hook(self.win, 2, 1 << 0, self.handle_key, None)
+        self.path = path
+        self.show_path = False
 
     def put_pixel(self, x: int, y: int, color: int) -> None:
         if not (0 <= x < self.width and 0 <= y < self.height):
@@ -41,6 +59,9 @@ class MazeView:
         # 65307 it's ESC in Linux
         if keycode == 65307:
             self.close_window(param)
+        elif keycode == ord(" "):
+            self.show_path = not self.show_path
+            self.redraw()
         return 0
 
     def hline(self, x: int, y: int, length: int, color: int) -> None:
@@ -76,11 +97,36 @@ class MazeView:
             for i in range(pad, self.size - pad):
                 self.put_pixel(x0 + i, y0 + j, color)
 
-    def run(self) -> None:
-        self.draw_maze()
+    def clear(self) -> None:
+        for y in range(self.height):
+            for x in range(self.width):
+                self.put_pixel(x, y, 0xFF000000)
+
+    def center(self, x: int, y: int) -> tuple[int, int]:
+        px = self.margin + x * self.size + self.size // 2
+        py = self.margin + y * self.size + self.size // 2
+        return px, py
+
+    def draw_path(self) -> None:
+        for i in range(len(self.path) - 1):
+            x1, y1 = self.center(*self.path[i])
+            x2, y2 = self.center(*self.path[i + 1])
+            if y1 == y2:
+                self.hline(min(x1, x2), y1, abs(x2 - x1) + 1, 0xFF3399FF)
+            else:
+                self.vline(x1, min(y1, y2), abs(y2 - y1) + 1, 0xFF3399FF)
+
+    def redraw(self) -> None:
+        self.clear()
+        if self.show_path:
+            self.draw_path()
         self.fill_cell(*self.entry, 0xFF00FF00)
         self.fill_cell(*self.exit, 0xFFFF0000)
+        self.draw_maze()
         self.m.mlx_put_image_to_window(self.mlx, self.win, self.img, 0, 0)
+
+    def run(self) -> None:
+        self.redraw()
         self.m.mlx_loop(self.mlx)
         self.m.mlx_destroy_window(self.mlx, self.win)
         self.m.mlx_release(self.mlx)
