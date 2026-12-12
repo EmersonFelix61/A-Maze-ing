@@ -1,7 +1,24 @@
 from mlx import Mlx
-
+import os
 DIRS = {"N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0)}
-WALL_COLORS = (0xFFFFFFFF, 0xFFFFFF00, 0xFF00FFFF, 0xFFFF69B4)
+WALL_COLORS = (
+    0xFFFFFFFF,  # branco
+    0xFFFFEB3B,  # amarelo vivo
+    0xFF00E5FF,  # ciano neon
+    0xFFFF4081,  # rosa choque
+    0xFF76FF03,  # verde lima
+    0xFFFFAB00,  # âmbar
+)
+BG_COLORS = (
+    0xFF6A0DAD,  # roxo vivo
+    0xFF0B6E4F,  # verde esmeralda
+    0xFFC0392B,  # vermelho carmim
+    0xFF0077B6,  # azul oceano
+    0xFFD35400,  # laranja queimado
+    0xFFC2185B,  # magenta escuro
+    0xFF00897B,  # turquesa
+)
+
 
 def path_to_cells(
     entry: tuple[int, int], path: str
@@ -33,8 +50,12 @@ class MazeView:
         self.margin = 20
         self.width = len(grid[0]) * cell_size + 2 * self.margin + 1
         self.height = len(grid) * cell_size + 2 * self.margin + 1
+        if not os.environ.get("DISPLAY"):
+            raise OSError("No graphical display avaible")
         self.m = Mlx()
         self.mlx = self.m.mlx_init()
+        if not self.mlx:
+            raise OSError("Failed to initialize Minilibx")
         self.win = self.m.mlx_new_window(
             self.mlx, self.width, self.height, "A-Maze-ing"
         )
@@ -45,6 +66,8 @@ class MazeView:
         self.path = path
         self.show_path = False
         self.color_index = 0
+        self.bg_index = 0
+        self.bg_color = BG_COLORS[0]
 
     def put_pixel(self, x: int, y: int, color: int) -> None:
         if not (0 <= x < self.width and 0 <= y < self.height):
@@ -66,6 +89,10 @@ class MazeView:
         elif keycode == ord("c"):
             self.color_index = (self.color_index + 1) % len(WALL_COLORS)
             self.wall_color = WALL_COLORS[self.color_index]
+            self.redraw()
+        elif keycode == ord("b"):
+            self.bg_index = (self.bg_index + 1) % len(BG_COLORS)
+            self.bg_color = BG_COLORS[self.bg_index]
             self.redraw()
         return 0
 
@@ -102,6 +129,15 @@ class MazeView:
             for i in range(pad, self.size - pad):
                 self.put_pixel(x0 + i, y0 + j, color)
 
+    def paint_background(self, color: int) -> None:
+        for y in range(len(self.grid)):
+            for x in range(len(self.grid[0])):
+                x0 = self.margin + x * self.size
+                y0 = self.margin + y * self.size
+                for j in range(self.size + 1):
+                    for i in range(self.size + 1):
+                        self.put_pixel(x0 + i, y0 + j, color)
+
     def clear(self) -> None:
         for y in range(self.height):
             for x in range(self.width):
@@ -117,12 +153,13 @@ class MazeView:
             x1, y1 = self.center(*self.path[i])
             x2, y2 = self.center(*self.path[i + 1])
             if y1 == y2:
-                self.hline(min(x1, x2), y1, abs(x2 - x1) + 1, 0xFF3399FF)
+                self.hline(min(x1, x2), y1, abs(x2 - x1) + 1, 0xFF000000)
             else:
-                self.vline(x1, min(y1, y2), abs(y2 - y1) + 1, 0xFF3399FF)
+                self.vline(x1, min(y1, y2), abs(y2 - y1) + 1, 0xFF000000)
 
     def redraw(self) -> None:
         self.clear()
+        self.paint_background(self.bg_color)
         if self.show_path:
             self.draw_path()
         self.fill_cell(*self.entry, 0xFF00FF00)
