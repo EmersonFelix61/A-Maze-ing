@@ -1,7 +1,7 @@
 from mlx import Mlx
 
 DIRS = {"N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0)}
-
+WALL_COLORS = (0xFFFFFFFF, 0xFFFFFF00, 0xFF00FFFF, 0xFFFF69B4)
 
 def path_to_cells(
     entry: tuple[int, int], path: str
@@ -29,7 +29,7 @@ class MazeView:
         self.exit = exit_
         self.grid = grid
         self.size = cell_size
-        self.wall_color = 0xFFFFFFFF
+        self.wall_color = WALL_COLORS[0]
         self.margin = 20
         self.width = len(grid[0]) * cell_size + 2 * self.margin + 1
         self.height = len(grid) * cell_size + 2 * self.margin + 1
@@ -44,6 +44,7 @@ class MazeView:
         self.m.mlx_hook(self.win, 2, 1 << 0, self.handle_key, None)
         self.path = path
         self.show_path = False
+        self.color_index = 0
 
     def put_pixel(self, x: int, y: int, color: int) -> None:
         if not (0 <= x < self.width and 0 <= y < self.height):
@@ -61,6 +62,10 @@ class MazeView:
             self.close_window(param)
         elif keycode == ord(" "):
             self.show_path = not self.show_path
+            self.redraw()
+        elif keycode == ord("c"):
+            self.color_index = (self.color_index + 1) % len(WALL_COLORS)
+            self.wall_color = WALL_COLORS[self.color_index]
             self.redraw()
         return 0
 
