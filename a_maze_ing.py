@@ -22,7 +22,7 @@ def main() -> int:
         seed = config["SEED"]
 
         maze = MazeGenerator(width, height)
-        grid = maze.generate_maze(entry, seed)
+        grid = maze.generate_maze(entry, seed, exit_)
 
         path = solve(grid, entry, exit_)
         write_output(config["OUTPUT_FILE"], grid, entry, exit_, path)
