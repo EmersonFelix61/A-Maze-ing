@@ -155,7 +155,6 @@ The project separates its main responsibilities into independent modules.
 | `mazegen/README.md` | Documentation of the reusable package |
 | `pyproject.toml` | Python package build configuration |
 | `dependencies/` | Supplied MiniLibX distributions |
-| `maze_analyzer.py` | Maze analysis utility supplied with the subject |
 
 The main application follows this sequence:
 
@@ -458,7 +457,7 @@ rm -rf "$CHECK_DIR"
 | Developer | Main responsibilities |
 |---|---|
 | Emerson da Silva Felix — `emda-sil` | Configuration file reading, maze generation, perfect and imperfect modes, 42 pattern, application integration, environment setup, Makefile and reusable package |
-| Arthur das Neves Cassiano — `ARTHUR_LOGIN` | Configuration parsing and validation, shortest-path solver, graphical representation, MiniLibX integration and interactive controls |
+| Arthur das Neves Cassiano — `adas-nev` | Configuration parsing and validation, shortest-path solver, graphical representation, MiniLibX integration and interactive controls |
 
 Both developers participated in testing, integration, code review and final validation.
 
