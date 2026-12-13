@@ -53,7 +53,9 @@ class MazeGenerator:
 
         return dead_ends
 
-    def openable_walls(self, x: int, y: int) -> list[tuple[int, int, int, int]]:
+    def openable_walls(
+            self, x: int, y: int
+    ) -> list[tuple[int, int, int, int]]:
         options: list[tuple[int, int, int, int]] = []
 
         for dx, dy, wall, oposite_wall in DIRECTIONS:
