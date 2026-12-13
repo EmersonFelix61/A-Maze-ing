@@ -22,13 +22,8 @@ def main() -> int:
         seed = config["SEED"]
 
         maze = MazeGenerator(width, height)
-<<<<<<< HEAD
         grid = maze.generate_maze(entry, seed, exit_, config["PERFECT"])
-
-=======
-        grid = maze.generate_maze(entry, seed, exit_)
         reserved = maze.pattern_cells()
->>>>>>> 8aa2d56c7f40a6a485a9ae43810cc99947c358d4
         path = solve(grid, entry, exit_)
         write_output(config["OUTPUT_FILE"], grid, entry, exit_, path)
         view = MazeView(grid, 30, entry, exit_, path_to_cells(entry, path),

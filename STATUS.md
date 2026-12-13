@@ -1,5 +1,15 @@
 # Estado do projeto
 
+## Correção dos conflitos do último push
+
+- Removidos marcadores commitados em a_maze_ing.py, config.txt e generator.py.
+- Preservados PERFECT na geração, reserved no visualizador e a configuração
+  12x10 da emerson; removida a validação duplicada de sobreposição do padrão 42.
+- Verificados sintaxe, fluxo da main com PERFECT=True/False, caminho até EXIT,
+  células reservadas e escrita da saída temporária, com interface gráfica
+  simulada. git diff --check passou e não restam marcadores de conflito.
+- Próximo passo: revisar e publicar a correção; interface gráfica não testada.
+
 ## Integração local na emerson
 
 - Integrada a main do Arthur (05dd746) sobre a emerson (ccc066f).
