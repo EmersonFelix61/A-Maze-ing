@@ -3,3 +3,6 @@ AGENTS.md
 STATUS.md
 .venv
 maze.txt
+build/
+*.egg-info/
+dist/

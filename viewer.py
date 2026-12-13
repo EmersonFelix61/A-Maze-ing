@@ -86,7 +86,7 @@ class MazeView:
                 0xFFFFFF, text,
             )
         return 0
-    
+
     def put_pixel(self, x: int, y: int, color: int) -> None:
         if not (0 <= x < self.width and 0 <= y < self.height):
             return

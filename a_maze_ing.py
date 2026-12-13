@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 
 import sys
-from generator import MazeGenerator
 from config import load_config
 from viewer import MazeView, path_to_cells
-from solver import solve, write_output
+from mazegen import MazeGenerator, solve, write_output
 
 
 def main() -> int:

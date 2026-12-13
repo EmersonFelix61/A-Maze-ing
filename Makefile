@@ -19,9 +19,11 @@ debug:
 clean:
 	find . -path './.venv' -prune -o -type d -name '__pycache__' -exec rm -rf {} +
 	rm -rf .mypy_cache
+	rm -rf build/ *.egg-info/ dist/
+
 lint:
-	$(PYTHON) -m flake8 . --extend-exclude=.venv
-	$(PYTHON) -m mypy . --exclude '\.venv/' \
+	$(PYTHON) -m flake8 . --extend-exclude=.venv,build
+	$(PYTHON) -m mypy . --exclude '(\.venv|build)/' \
 		--warn-return-any \
 		--warn-unused-ignores \
 		--ignore-missing-imports \
