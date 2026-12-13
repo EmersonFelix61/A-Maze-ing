@@ -171,6 +171,11 @@ class MazeGenerator:
 
         if entry in reserved or exit_ in reserved:
             raise ValueError("The 42 pattern overlaps ENTRY or EXIT")
+<<<<<<< HEAD
+=======
+        if entry in reserved or exit_ in reserved:
+            raise ValueError("The 42 pattern overlaps ENTRY or EXIT.")
+>>>>>>> 8aa2d56c7f40a6a485a9ae43810cc99947c358d4
 
         while stack:
             x, y = stack[-1]
