@@ -23,10 +23,11 @@ def main() -> int:
 
         maze = MazeGenerator(width, height)
         grid = maze.generate_maze(entry, seed, exit_)
-
+        reserved = maze.pattern_cells()
         path = solve(grid, entry, exit_)
         write_output(config["OUTPUT_FILE"], grid, entry, exit_, path)
-        view = MazeView(grid, 30, entry, exit_, path_to_cells(entry, path))
+        view = MazeView(grid, 30, entry, exit_, path_to_cells(entry, path),
+                        reserved)
         view.run()
     except (OSError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)

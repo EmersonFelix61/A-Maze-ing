@@ -1,8 +1,8 @@
 from random import Random
 
 PATTERN_42 = (
-    "#...###",
-    "#.....#",
+    "#.#.###",
+    "#.#...#",
     "###.###",
     "..#.#..",
     "..#.###",
@@ -59,8 +59,8 @@ class MazeGenerator:
 
         if entry in reserved or exit_ in reserved:
             raise ValueError("The 42 pattern overlaps ENTRY or EXIT")
-            if entry in reserved or exit_ in reserved:
-                raise ValueError("The 42 pattern overlaps ENTRY or EXIT.")
+        if entry in reserved or exit_ in reserved:
+            raise ValueError("The 42 pattern overlaps ENTRY or EXIT.")
 
         while stack:
             x, y = stack[-1]
