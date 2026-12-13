@@ -17,22 +17,38 @@ DIRECTIONS = (
 
 
 def create_grid(width: int, height: int) -> list[list[int]]:
+    """Return height rows of width fully closed cells."""
     return [[0b1111 for _ in range(width)] for _ in range(height)]
 
 
 class MazeGenerator:
+    """Generate reproducible perfect or imperfect mazes with a central 42."""
+
     def __init__(self, width: int, height: int) -> None:
+        """Create a grid with the given width and height in cells.
+
+        Raise ValueError unless both dimensions are positive integers.
+        """
+        if type(width) is not int or type(height) is not int:
+            raise ValueError("WIDTH and HEIGHT must be integers.")
+        if width <= 0 or height <= 0:
+            raise ValueError("WIDTH and HEIGHT must be greater than zero.")
         self.width = width
         self.height = height
         self.grid = create_grid(width, height)
 
     def pattern_cells(self) -> set[tuple[int, int]]:
+        """Return the closed cells forming the centered 42 pattern.
+
+        A connected corridor layout needs at least 9 columns and 6 rows.
+        For smaller grids, print a warning and return an empty set.
+        """
         cells: set[tuple[int, int]] = set()
 
         offset_x = self.width // 2 - 3
         offset_y = self.height // 2 - 2
 
-        if self.width < 7 or self.height < 5:
+        if self.width < 9 or self.height < 6:
             print("Maze is too small to display the 42 pattern.")
             return cells
 
@@ -44,6 +60,7 @@ class MazeGenerator:
         return cells
 
     def find_dead_ends(self) -> list[tuple[int, int]]:
+        """Return coordinates of cells with exactly one open passage."""
         dead_ends: list[tuple[int, int]] = []
 
         for y, row in enumerate(self.grid):
@@ -56,6 +73,10 @@ class MazeGenerator:
     def openable_walls(
             self, x: int, y: int
     ) -> list[tuple[int, int, int, int]]:
+        """Return closed walls at (x, y) facing non-pattern neighbours.
+
+        Each result contains neighbour x, neighbour y, wall and opposite wall.
+        """
         options: list[tuple[int, int, int, int]] = []
 
         for dx, dy, wall, oposite_wall in DIRECTIONS:
@@ -74,6 +95,7 @@ class MazeGenerator:
         return options
 
     def has_open_3x3(self) -> bool:
+        """Return whether any 3x3 area has all twelve internal walls open."""
         for y in range(self.height - 2):
             for x in range(self.width - 2):
                 open_walls = 0
@@ -98,6 +120,10 @@ class MazeGenerator:
         y: int,
         option: tuple[int, int, int, int],
     ) -> bool:
+        """Open the wall option from (x, y) unless it creates an open 3x3.
+
+        Return True on success, or restore both wall bits and return False.
+        """
         nx, ny, wall, opposite_wall = option
 
         self.grid[y][x] &= ~wall
@@ -111,6 +137,7 @@ class MazeGenerator:
         return True
 
     def find_real_dead_ends(self) -> list[tuple[int, int]]:
+        """Return dead ends that can open toward another corridor."""
         real_dead_ends: list[tuple[int, int]] = []
 
         for x, y in self.find_dead_ends():
@@ -120,6 +147,11 @@ class MazeGenerator:
         return real_dead_ends
 
     def make_imperfect(self, random_number: Random) -> None:
+        """Use random_number to add loops and reduce avoidable dead ends.
+
+        Modify self.grid. Raise ValueError if two loops or the dead-end limit
+        cannot be achieved without creating a fully open 3x3 area.
+        """
         loops = 0
 
         for x, y in self.find_real_dead_ends():
@@ -157,9 +189,36 @@ class MazeGenerator:
         entry: tuple[int, int],
         seed: int | None = None,
         exit_: tuple[int, int] | None = None,
-        perfect: bool = True,
+        perfect: bool = False,
     ) -> list[list[int]]:
+        """Return a new maze grid, also available as self.grid.
 
+        Args:
+            entry: Starting (x, y) cell inside the grid.
+            seed: Integer seed for reproducibility, or None for a random maze.
+            exit_: Optional distinct ending cell inside the grid.
+            perfect: True for a tree; False (default) for multiple routes.
+
+        Raises:
+            ValueError: Invalid coordinates, overlap or impossible maze.
+
+        A failed generation preserves the previous self.grid.
+        """
+        for label, position in (("ENTRY", entry), ("EXIT", exit_)):
+            if label == "EXIT" and position is None:
+                continue
+            if (not isinstance(position, tuple) or len(position) != 2
+                    or any(type(value) is not int for value in position)):
+                raise ValueError(f"{label} must be a pair of integers.")
+            x, y = position
+            if not (0 <= x < self.width and 0 <= y < self.height):
+                raise ValueError(f"{label} is outside the maze.")
+        if entry == exit_:
+            raise ValueError("ENTRY and EXIT must be different.")
+        if self.width * self.height < 2:
+            raise ValueError("The maze needs at least two cells.")
+        if not perfect and (self.width - 1) * (self.height - 1) < 2:
+            raise ValueError("Maze cannot have two independent loops.")
         grid = create_grid(self.width, self.height)
         random_number = Random(seed)
 
@@ -199,8 +258,13 @@ class MazeGenerator:
         if len(visited) != expected:
             raise ValueError("The maze contains disconected cells.")
 
+        previous_grid = self.grid
         self.grid = grid
-        if not perfect:
-            self.make_imperfect(random_number)
+        try:
+            if not perfect:
+                self.make_imperfect(random_number)
+        except ValueError:
+            self.grid = previous_grid
+            raise
 
         return grid

@@ -11,6 +11,11 @@ from parsing import (
 
 
 def read_config(path: str) -> dict[str, str]:
+    """Read KEY=VALUE pairs from the UTF-8 file at path.
+
+    Return a string dictionary. Raise ValueError for invalid syntax or missing
+    keys, and OSError if the file cannot be read.
+    """
     config: dict[str, str] = {}
 
     with open(path, encoding="utf-8") as file:
@@ -46,6 +51,8 @@ def read_config(path: str) -> dict[str, str]:
 
 
 class MazeConfig(TypedDict):
+    """Store validated dimensions, endpoints, output path, mode and seed."""
+
     WIDTH: int
     HEIGHT: int
     ENTRY: tuple[int, int]
@@ -56,6 +63,10 @@ class MazeConfig(TypedDict):
 
 
 def load_config(path: str) -> MazeConfig:
+    """Validate the file at path and return a typed maze configuration.
+
+    Raise ValueError for invalid values or OSError for unreadable files.
+    """
     config = read_config(path)
     width = check_width(config["WIDTH"])
     height = check_height(config["HEIGHT"])

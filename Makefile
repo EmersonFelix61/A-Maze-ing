@@ -3,12 +3,18 @@ CONFIG ?= config.txt
 DISTRO = $(shell . /etc/os-release && echo $$ID)
 MLX = dependencies/$(DISTRO)/mlx-2.2-py3-none-any.whl
 
-.PHONY: install run debug clean lint
+.PHONY: install run debug clean lint venv package
 
-install:
+install: venv
 	test -f "$(MLX)" || { echo "Missing MLX wheel: $(MLX)" >&2; exit 1; }
-	python3 -m venv .venv
 	$(PYTHON) -m pip install --no-cache-dir -r requirements.txt "$(MLX)"
+
+venv:
+	@test -x "$(PYTHON)" || python3 -m venv .venv
+
+package: venv
+	$(PYTHON) -m pip install --no-cache-dir build
+	$(PYTHON) -m build --wheel --outdir .
 
 run:
 	$(PYTHON) a_maze_ing.py "$(CONFIG)"

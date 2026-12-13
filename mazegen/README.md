@@ -42,11 +42,19 @@ print(path)
 | `entry` | Starting cell coordinates |
 | `exit_` | Ending cell coordinates |
 | `seed` | Optional seed for reproducible generation |
-| `perfect` | Enables or disables perfect maze generation |
+| `perfect` | Enables perfect generation; defaults to `False` |
 
 Perfect mazes contain a unique path between connected cells. Imperfect mazes provide alternative routes by opening additional walls.
 
 Invalid or impossible maze configurations may raise a `ValueError`.
+Dimensions must be positive integers. Entry and exit must be distinct cells
+inside the grid and must not overlap the 42 pattern. The optional exit may be
+omitted. A maze needs at least two cells; imperfect mode also needs room for at
+least two independent loops.
+
+The centered 42 pattern is omitted with a console warning below 9 columns or
+6 rows, where its corridors cannot stay connected. A failed generation keeps
+the previous `maze.grid`.
 
 ## Maze representation
 
@@ -70,6 +78,10 @@ The value `15` (`1111`) represents a completely closed cell.
 The `solve()` function returns the shortest path as a string containing the characters `N`, `E`, `S` and `W`.
 
 For example, `EESS` represents two movements east followed by two movements south.
+
+`write_output(path, grid, entry, exit_, path_str)` saves the hexadecimal grid and
+solution. It replaces the output only after the new file is completely written;
+an I/O failure raises `OSError` and preserves any previous output file.
 
 ## Dependencies
 

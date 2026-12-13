@@ -8,6 +8,10 @@ from mazegen import MazeGenerator, solve, write_output
 
 
 def main() -> int:
+    """Read the configuration argument, generate a maze and run its viewer.
+
+    Return 0 on success or 1 after reporting a configuration or I/O error.
+    """
     if len(sys.argv) != 2:
         print("Usage: python3 a_maze_ing.py config.txt", file=sys.stderr)
         return 1
@@ -28,11 +32,20 @@ def main() -> int:
         write_output(config["OUTPUT_FILE"], grid, entry, exit_, path)
 
         def regenerate() -> tuple[list[list[int]], list[tuple[int, int]]]:
-            grid = maze.generate_maze(entry, random.randrange(10**9), exit_,
-                                      config["PERFECT"])
+            """Return a new grid and solution cells after saving them.
+
+            Keep the previous generator on OSError or ValueError.
+            """
+            nonlocal maze
+            new_maze = MazeGenerator(width, height)
+            grid = new_maze.generate_maze(
+                entry, random.randrange(10**9), exit_, config["PERFECT"]
+            )
             path = solve(grid, entry, exit_)
+            cells = path_to_cells(entry, path)
             write_output(config["OUTPUT_FILE"], grid, entry, exit_, path)
-            return grid, path_to_cells(entry, path)
+            maze = new_maze
+            return grid, cells
         view = MazeView(grid, 30, entry, exit_, path_to_cells(entry, path),
                         reserved, regenerate)
         view.run()
