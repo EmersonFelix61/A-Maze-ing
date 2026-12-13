@@ -26,4 +26,4 @@ lint:
 		--warn-unused-ignores \
 		--ignore-missing-imports \
 		--check-untyped-defs \
-		--disallow-untyped-defs \
+		--disallow-untyped-defs

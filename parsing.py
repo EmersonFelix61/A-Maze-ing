@@ -111,7 +111,7 @@ def check_outputfile(file: str) -> str:
     """
     path = Path(file)
     if not file.strip():
-        return "No file"
+        raise ValueError
     if path.is_dir():
         isdir: str = f"OUTPUTFILE is a directory: {file}"
         raise ValueError(isdir)
@@ -146,30 +146,3 @@ def check_seed(seed: str) -> int:
         return int(seed)
     except ValueError as e:
         raise ValueError(f"SEED must be integer, got: {seed}") from e
-
-
-if __name__ == "__main__":
-    try:
-        print(check_width("1"))
-    except ValueError as e:
-        print(f"Error: {e}")
-    try:
-        print(check_height("1"))
-    except ValueError as e:
-        print(f"Error: {e}")
-    try:
-        print(check_entry("1, 1"))
-    except ValueError as e:
-        print(f"Error: {e}")
-    try:
-        print(check_exit("1, 0"))
-    except ValueError as e:
-        print(f"Error: {e}")
-    try:
-        print(check_outputfile(""))
-    except ValueError as e:
-        print(f"Error: {e}")
-    try:
-        print(check_isperfect("True"))
-    except ValueError as e:
-        print(f"Error: {e}")
