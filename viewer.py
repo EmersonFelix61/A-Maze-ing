@@ -1,12 +1,16 @@
+from typing import Callable
 from mlx import Mlx
 import os
 import time
-
 LOAD_SECONDS = 3.0
 DIRS = {"N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0)}
 WALL_COLORS = (0xFFFFFFFF, 0xFF000000)
 BG_COLORS = (0xFF000000, 0xFFFFFFFF)
 COLOR_42 = (0xFFFFFFFF, 0xFF000000)
+HELP_LINES = (
+    "R: new maze   SPACE: path",
+    "C: colors   ESC: quit",
+)
 
 
 def path_to_cells(
@@ -31,6 +35,7 @@ class MazeView:
         exit_: tuple[int, int],
         path: list[tuple[int, int]],
         reserved: set[tuple[int, int]],
+        regenerate: Callable[[], tuple[list[list[int]], list[tuple[int, int]]]]
     ) -> None:
         self.entry = entry
         self.exit = exit_
@@ -38,8 +43,10 @@ class MazeView:
         self.size = cell_size
         self.wall_color = WALL_COLORS[0]
         self.margin = 20
+        self.footer = 50
         self.width = len(grid[0]) * cell_size + 2 * self.margin + 1
-        self.height = len(grid) * cell_size + 2 * self.margin + 1
+        self.height = (len(grid) * cell_size + 2 * self.margin + 1
+                       + self.footer)
         if not os.environ.get("DISPLAY"):
             raise OSError("No graphical display available")
         self.m = Mlx()
@@ -59,6 +66,7 @@ class MazeView:
         self.bg_index = 0
         self.bg_color = BG_COLORS[0]
         self.reserved = reserved
+        self.regenerate = regenerate
         self.index42 = 0
         self.color42 = COLOR_42[0]
         self.thickness = 3
@@ -86,7 +94,15 @@ class MazeView:
                 0xFFFFFF, text,
             )
         return 0
-    
+
+    def draw_help(self) -> None:
+        y = self.height - self.footer + 10
+        for line in HELP_LINES:
+            self.m.mlx_string_put(
+                self.mlx, self.win, self.margin, y, 0xFFFFFF, line
+            )
+            y += 18
+
     def put_pixel(self, x: int, y: int, color: int) -> None:
         if not (0 <= x < self.width and 0 <= y < self.height):
             return
@@ -103,6 +119,9 @@ class MazeView:
             self.close_window(param)
         elif self.loading:
             return 0
+        elif keycode == ord("r"):
+            self.grid, self.path = self.regenerate()
+            self.redraw()
         elif keycode == ord(" "):
             self.show_path = not self.show_path
             self.redraw()
@@ -167,7 +186,7 @@ class MazeView:
     def clear(self) -> None:
         for y in range(self.height):
             for x in range(self.width):
-                self.put_pixel(x, y, 0xFFFF0000)
+                self.put_pixel(x, y, 0xFF000000)
 
     def center(self, x: int, y: int) -> tuple[int, int]:
         px = self.margin + x * self.size + self.size // 2
@@ -196,6 +215,7 @@ class MazeView:
         self.fill_cell(*self.exit, 0xFFFF0000)
         self.draw_maze()
         self.m.mlx_put_image_to_window(self.mlx, self.win, self.img, 0, 0)
+        self.draw_help()
 
     def run(self) -> None:
         self.load_start = time.monotonic()

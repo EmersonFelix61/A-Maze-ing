@@ -139,7 +139,7 @@ class MazeGenerator:
 
         if loops >= 2:
             return
-        
+
         for y, row in enumerate(self.grid):
             for x, cell in enumerate(row):
                 if cell == 0b1111:
@@ -151,7 +151,6 @@ class MazeGenerator:
                         if loops >= 2:
                             return
         raise ValueError("Maze cannot have two independent loops.")
-
 
     def generate_maze(
         self,
