@@ -3,7 +3,7 @@
 import sys
 from generator import MazeGenerator
 from config import load_config
-from viewer import MazeView
+from viewer import MazeView, path_to_cells
 from solver import solve, write_output
 
 
@@ -26,12 +26,8 @@ def main() -> int:
 
         path = solve(grid, entry, exit_)
         write_output(config["OUTPUT_FILE"], grid, entry, exit_, path)
-        view = MazeView(grid, 30, entry, exit_)
+        view = MazeView(grid, 30, entry, exit_, path_to_cells(entry, path))
         view.run()
-
-        for row in grid:
-            print(row)
-
     except (OSError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
